@@ -1,5 +1,57 @@
 # Evaluating the Limits of Real-Time Complex Pose Estimation and Reference Matching
-Maaz Shamim - mshamim2 | Max-Peter Schrøder - mschrod2 | Lukas Geer - lgeer3  | Valerie Liang - vliang5 
+
+Maaz Shamim · Max-Peter Schrøder · Lukas Geer · Valerie Liang<br>
+Computer Vision final project, Johns Hopkins University, Fall 2025
+
+A real-time pipeline that tracks a person's body keypoints from a live video and scores how closely their pose matches a reference, built to hold up through self-occlusion and fast motion where off-the-shelf pose models lose joints.
+
+<p align="center"><img src="docs/demo.gif" width="450" alt="MediaPipe keypoints kept on the dancer through occlusion with Kalman smoothing and optical flow"></p>
+
+**Highlights**
+
+- **Tracking through occlusion.** When MediaPipe's confidence in a joint drops, dense optical flow carries the keypoint forward from earlier frames, and a Kalman filter with an acceleration model smooths the motion.
+- **Better matching on the same poses.** On AIST++ dance videos, the refinements cut pairwise keypoint distance error on matched videos from 5.41 to 2.68 and raised embedding similarity on matched poses from 0.933 to 0.945.
+- **Rotation- and scale-invariant similarity.** Poses are compared with pairwise joint distances and with a learned pose embedding trained so that matching poses have high cosine similarity.
+- **Live demo.** A webcam pose is scored against a reference pose in real time, at about 15 FPS against a still reference.
+
+## Quick start
+
+```bash
+git clone https://github.com/lukegeer/real-time-pose-eval.git
+cd real-time-pose-eval
+conda env create -f environment.yml
+conda activate realtime
+```
+
+The AIST++ dance videos are not included. Read the [AIST Dance Video Database terms of use](https://aistdancedb.ongaaccel.jp/terms_of_use/), then download them with
+
+```bash
+python downloader.py --download_folder data/raw/gBR
+```
+
+and place each camera's video in its own folder, for example `data/raw/gBR/ch01/gBR_sBM_c01_d04_mBR0_ch01.mp4`. The 2D keypoint annotations, train and test splits, and trained checkpoints are already in the repository.
+
+Run the live webcam demo against a reference video:
+
+```bash
+cd src
+python live_pose_estimator_smoothed.py
+```
+
+## Repository layout
+
+```
+src/model/          MediaPipe wrapper, Kalman filters, learned Kalman filter, pose embedding model
+src/optical_flow/   dense and Lucas-Kanade optical flow for recovering occluded keypoints
+src/util/           pose similarity metrics, evaluation and visualization
+src/                live demos, evaluation and training scripts
+checkpoints/        trained pose embedding and learned Kalman filter
+data/               AIST++ keypoints, splits and processed result videos
+notebooks/          exploration and side-by-side comparison videos
+```
+
+---
+
 
 ## Introduction
 

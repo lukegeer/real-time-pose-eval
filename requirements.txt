@@ -7,7 +7,4 @@ pandas
 mediapipe==0.10.21
 torch
 tqdm
-<<<<<<< HEAD
 scikit-learn
-=======
->>>>>>> 43a6f8d0d031df954cbfc0db313cff83c81eb2a1
